@@ -1,0 +1,9 @@
+{% set bl = banners|selectattr('active')|list %}{% if not bl %}{% set bl = [{'title':'Selamat datang di ' ~ store.name,'subtitle':'Belanja mudah, cepat, dan hemat setiap hari.','code':'','theme':'navy','image':''}] %}{% endif %}{% if bl %}<div class="bn {{ cls }}" id="bn">
+{% for b in bl %}<div class="slide t-{{ b.theme }}" {% if b.image %}style="background-image:linear-gradient(90deg,rgba(15,26,43,.78),rgba(15,26,43,.1)),url('{{ b.image|imgurl }}')"{% endif %}>
+<div><h3>{{ b.title }}</h3><p>{{ b.subtitle }}</p>{% if b.code %}<span class="code" title="Klik untuk memakai kode" onclick="var p=document.getElementById('promo');if(p){p.value='{{ b.code }}';calc()}">Kode: {{ b.code }}</span>{% endif %}</div></div>{% endfor %}
+<div class="dots"></div></div><script>
+(function(){const s=[...document.querySelectorAll('#bn .slide')],d=document.querySelector('#bn .dots');let i=0;document.getElementById('bn').classList.add('js');
+const go=k=>{i=k;s.forEach((e,j)=>e.classList.toggle('on',j==k));[...d.children].forEach((e,j)=>e.classList.toggle('on',j==k))};
+if(s.length<2){s[0].classList.add('on');return}
+d.innerHTML=s.map((_,k)=>`<i data-k="${k}"></i>`).join('');d.onclick=e=>e.target.dataset.k&&go(+e.target.dataset.k);go(0);setInterval(()=>go((i+1)%s.length),5000)})();
+</script>{% endif %}

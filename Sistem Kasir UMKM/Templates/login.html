@@ -1,0 +1,7 @@
+{% extends 'base.html' %}{% block body %}<div class="auth"><form method="post">
+<div class="mono">{% if store.logo %}<img src="{{ url_for('static',filename='uploads/'+store.logo) }}" alt="">{% else %}{{ store.name[0] }}{% endif %}</div>
+<h1>{{ store.name }}</h1><p class="sub">Masuk untuk membuka kasir</p>
+{% for c,m in get_flashed_messages(with_categories=true) %}<div class="flash {{c}}">{{m}}</div>{% endfor %}
+<input name="ident" placeholder="Email atau PIN" autofocus required autocomplete="username">
+<input name="password" type="password" placeholder="Kata sandi (kosongkan jika memakai PIN)" autocomplete="current-password">
+<button>Masuk</button><div class="hint">Pakai PIN? Isi PIN di kolom pertama saja.<br>Pembeli baru? <a href="/daftar" style="color:var(--goldd)">Buat akun</a></div></form></div>{% endblock %}

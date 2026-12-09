@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% block body %}<h2>Halo, {{ c.name }}</h2>{% set cls='' %}{% include '_banner.html' %}
+<div class="stats"><div class="panel"><b>Kasbon aktif</b><div class="big">{{ c.total_debt|rp }}</div>{{ 'Mohon dilunasi di kasir.' if c.total_debt else 'Tidak ada tagihan.' }}</div>
+<div class="panel"><b>Kode promo</b><div class="big" style="font-size:22px">HEMAT5 · UMKM10</div>HEMAT5: diskon 5%. UMKM10: potongan Rp10.000 (min. belanja Rp100.000).</div></div>
+<h3>Belanja</h3><div class="split"><div><input id="q" placeholder="Cari produk" style="width:100%"><div id="grid"></div></div>
+<div class="panel"><h3 style="margin-top:0">Keranjang</h3><table id="cart"></table>
+<div class="row" style="margin:10px 0"><input id="promo" placeholder="Kode promo" style="flex:1;min-width:0"><button class="ghost" onclick="calc()">Pakai</button></div>
+<div id="pmsg" class="low"></div><div>Subtotal <b id="sub">Rp0</b> &nbsp; Diskon <b id="dsc">Rp0</b></div><div class="big" id="total">Rp0</div>
+<select id="method" style="width:100%;margin:10px 0" onchange="calc()"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>Kasbon</option></select>
+<small id="mhint" style="color:var(--mut)"></small><button style="width:100%;margin-top:12px" onclick="checkoutPesan()">Buat Pesanan</button></div></div>
+<h3>Riwayat belanja</h3><table><tr><th>Resi</th><th>Tanggal</th><th>Metode</th><th>Total</th><th></th></tr>
+{% for t in tx %}<tr style="{{ 'opacity:.5' if t.status=='void' }}"><td>{{t.invoice_no}}</td><td>{{t.created_at[:16]}}</td><td>{{ ('Menunggu konfirmasi' ~ (' (sudah dibayar)' if t.paid_claim else '')) if t.status=='pesanan' else t.method }}</td><td>{{t.total|rp}}</td><td class="row"><a class="btn ghost" href="/struk/{{t.id}}">Resi</a>{% if t.status=='pesanan' and not t.paid_claim and t.method!='Kasbon' %}<form method="post" action="/bayar/{{t.id}}"><button>Saya sudah bayar</button></form>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5">Belum ada transaksi.</td></tr>{% endfor %}</table>
+<script src="/static/icons.js"></script><script>
+const P={{ products|tojson }},PR={{ promo|tojson }},H={Tunai:'Bayar tunai ke kasir saat mengambil pesanan.',QRIS:'Tunjukkan resi ke kasir untuk membayar via QRIS.',Transfer:'Transfer sesuai total, lalu tunjukkan bukti ke kasir.',Kasbon:'Dicatat sebagai utang setelah dikonfirmasi kasir.'};
+let C={};const $=i=>document.getElementById(i),rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+function draw(){const s=$('q').value.toLowerCase();$('grid').innerHTML=P.filter(p=>p.name.toLowerCase().includes(s)).map(p=>`<button class="card" ${p.stock>0?'':'disabled'} onclick="add(${p.id})">${pic(p.name,'',p.image)}<b>${p.name}</b>${rp(p.sell_price)}<small>${p.stock>0?'Stok '+p.stock+' '+p.unit:'Habis'}</small></button>`).join('')}
+$('q').oninput=draw;
+function add(id){const p=P.find(x=>x.id==id);if((C[id]||0)<p.stock){C[id]=(C[id]||0)+1;calc()}}
+function chg(id,d){const p=P.find(x=>x.id==id);C[id]=Math.min(p.stock,(C[id]||0)+d);if(C[id]<=0)delete C[id];calc()}
+function disc(sub){const c=$('promo').value.trim().toUpperCase();$('pmsg').textContent='';if(!c)return 0;const r=PR[c];if(!r){$('pmsg').textContent='Kode promo tidak valid';return 0}
+if(sub<r[2]){$('pmsg').textContent='Kode ini berlaku untuk belanja minimal '+rp(r[2]);return 0}return r[0]=='pct'?Math.floor(sub*r[1]/100):Math.min(r[1],sub)}
+function calc(){let sub=0;$('cart').innerHTML=Object.entries(C).map(([id,q])=>{const p=P.find(x=>x.id==id);sub+=q*p.sell_price;return `<tr><td>${p.name}</td><td><button class="ghost" onclick="chg(${id},-1)">-</button> ${q} <button class="ghost" onclick="chg(${id},1)">+</button></td><td>${rp(q*p.sell_price)}</td></tr>`}).join('');
+const d=disc(sub);$('sub').textContent=rp(sub);$('dsc').textContent=rp(d);$('total').textContent=rp(sub-d);$('mhint').textContent=H[$('method').value]}
+async function checkoutPesan(){if(!Object.keys(C).length)return alert('Keranjang masih kosong');
+const r=await fetch('/api/pesan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:Object.entries(C).map(([id,q])=>({id:+id,qty:q})),method:$('method').value,promo:$('promo').value})});
+const j=await r.json();if(!j.ok)return alert(j.error);location='/struk/'+j.id}
+draw();calc();</script>{% endblock %}

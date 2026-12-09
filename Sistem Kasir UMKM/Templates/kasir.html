@@ -1,0 +1,30 @@
+{% extends 'base.html' %}{% block body %}{% set cls='slim' %}{% include '_banner.html' %}<div class="split"><div>
+<input id="s" placeholder="Cari nama/kode, atau scan barcode lalu Enter" style="width:100%" autofocus><div id="grid"></div></div>
+<div class="panel"><h3 style="margin-top:0">Keranjang</h3><table id="cart"></table>
+<div class="row" style="margin:10px 0"><label>Diskon (Rp)</label><input id="disc" type="number" min="0" value="0" style="width:120px" oninput="calc()"></div>
+<div class="big" id="total">Rp0</div>
+<div class="row" style="margin:10px 0"><select id="method" onchange="calc()"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>Kasbon</option></select>
+<select id="cust" style="display:none"><option value="">Pilih pelanggan</option>{% for c in customers %}<option value="{{c.id}}">{{c.name}}</option>{% endfor %}</select></div>
+<input id="paid" type="number" min="0" placeholder="Uang diterima" style="width:100%" oninput="calc()">
+<div class="row" style="margin:8px 0"><button class="ghost" onclick="pay(0)">Uang Pas</button>{% for n in [10000,20000,50000,100000] %}<button class="ghost" onclick="pay({{n}})">Rp{{ '{:,}'.format(n).replace(',','.') }}</button>{% endfor %}</div>
+<div id="chg" style="margin-bottom:8px"></div><button style="width:100%" onclick="checkout()">Bayar & Cetak Struk</button></div></div>
+<script src="/static/icons.js"></script><script>
+let P=[],C={};const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const $=i=>document.getElementById(i);
+async function load(){try{P=await(await fetch('/api/products')).json();localStorage.setItem('prod',JSON.stringify(P))}catch(e){P=JSON.parse(localStorage.getItem('prod')||'[]')}draw()}
+function draw(){const q=$('s').value.toLowerCase();$('grid').innerHTML=P.filter(p=>!q||p.name.toLowerCase().includes(q)||(p.barcode||'').includes(q)).slice(0,60).map(p=>`<button class="card" onclick="add(${p.id})">${pic(p.name,'',p.image)}<b>${p.name}</b>${rp(p.sell_price)}<br><small>stok ${p.stock} ${p.unit}</small></button>`).join('')}
+$('s').oninput=draw;
+$('s').onkeydown=e=>{if(e.key!=='Enter')return;const v=$('s').value.trim();let p=P.find(x=>x.barcode===v);if(!p){const f=P.filter(x=>x.name.toLowerCase().includes(v.toLowerCase()));if(f.length==1)p=f[0]}if(p){add(p.id);$('s').value='';draw()}}
+function add(id){C[id]=(C[id]||0)+1;calc()}function chg(id,d){C[id]+=d;if(C[id]<=0)delete C[id];calc()}
+function sub(){return Object.entries(C).reduce((a,[id,q])=>a+q*P.find(p=>p.id==id).sell_price,0)}
+function tot(){return Math.max(0,sub()-(+$('disc').value||0))}
+function calc(){$('cart').innerHTML=Object.entries(C).map(([id,q])=>{const p=P.find(x=>x.id==id);return `<tr><td>${p.name}</td><td><button class="ghost" onclick="chg(${id},-1)">-</button> ${q} <button class="ghost" onclick="chg(${id},1)">+</button></td><td>${rp(q*p.sell_price)}</td></tr>`}).join('');
+$('total').textContent=rp(tot());$('cust').style.display=$('method').value=='Kasbon'?'':'none';
+const c=(+$('paid').value||0)-tot();$('chg').textContent=$('method').value=='Kasbon'?'':(c>=0?'Kembalian: '+rp(c):'Kurang: '+rp(-c))}
+function pay(n){$('paid').value=n||tot();calc()}
+async function checkout(){const m=$('method').value;if(!Object.keys(C).length)return alert('Keranjang kosong');
+let paid=+$('paid').value||0;if(m!='Kasbon'&&m!='Tunai'&&!paid)paid=tot();
+try{const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:Object.entries(C).map(([id,q])=>({id:+id,qty:q})),discount:+$('disc').value||0,method:m,paid,customer_id:$('cust').value||null})});
+const j=await r.json();if(!j.ok)return alert(j.error);location='/struk/'+j.id}catch(e){alert('Tidak ada koneksi ke server. Coba lagi.')}}
+load();
+</script>{% endblock %}

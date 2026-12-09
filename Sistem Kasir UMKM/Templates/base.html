@@ -1,0 +1,8 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ store.name if store else 'Kasir' }}</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head><body>
+{% if me %}{% set p=request.path %}<div class="shell"><nav><div class="top">{% if store.logo %}<img src="{{ url_for('static',filename='uploads/'+store.logo) }}" alt="Logo">{% else %}<span class="av">{{ store.name[0] }}</span>{% endif %}<span class="brand">{{ store.name }}</span></div>
+{% if me.role=='customer' %}<a href="/akun" class="on">Akun Saya</a>{% else %}<a href="/kasir" class="{{ 'on' if p.startswith('/kasir') or p.startswith('/struk') }}">Kasir</a><a href="/riwayat" class="{{ 'on' if p.startswith('/riwayat') }}">Riwayat<span class="bdg" id="bdg" hidden></span></a><a href="/keuangan" class="{{ 'on' if p.startswith('/keuangan') }}">Keuangan</a>
+{% if me.role=='owner' %}<a href="/produk" class="{{ 'on' if p.startswith('/produk') }}">Produk</a><a href="/pengaturan" class="{{ 'on' if p.startswith('/pengaturan') }}">Pengaturan</a>{% endif %}
+{% endif %}<span class="sp"></span><div class="me"><span class="av">{{ me.name[0] }}</span><div><b>{{ me.name }}</b><small>{{ {'owner':'Kasir'}.get(me.role,'Pembeli') }}</small></div></div><a href="/logout" class="out">Keluar</a></nav><div class="content">{% endif %}
+<main>{% for c,m in get_flashed_messages(with_categories=true) %}<div class="flash {{c}}">{{m}}</div>{% endfor %}{% block body %}{% endblock %}</main>
+{% if me %}</div></div><script src="/static/notif.js" data-role="{{ me.role }}"></script>{% endif %}</body></html>

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% block body %}<h2>Profil Usaha</h2><div class="profile">
+<aside class="pcard"><div class="avatar">{% if store.logo %}<img src="{{ url_for('static',filename='uploads/'+store.logo) }}" alt="">{% else %}{{ store.name[0] }}{% endif %}</div>
+<h3 id="pn">{{ store.name }}</h3><p id="pa">{{ store.address }}</p><div class="chip">WhatsApp <b id="pw">{{ store.whatsapp }}</b></div>
+<div class="pills"><span>Tunai</span><span>QRIS</span><span>Transfer</span><span>Kasbon</span></div></aside>
+<form class="panel pform" method="post" enctype="multipart/form-data"><h3>Ubah informasi</h3>
+<label>Nama usaha<input name="name" id="fn" value="{{ store.name }}" required></label>
+<label>Alamat<input name="address" id="fa" value="{{ store.address }}"></label>
+<label>Nomor WhatsApp<input name="whatsapp" id="fw" value="{{ store.whatsapp }}"><small>Awali dengan 62, contoh 6281234567890</small></label>
+<label>Logo usaha<input type="file" name="logo" accept="image/*"><small>PNG, JPG, atau WebP. Tampil di menu, struk, dan halaman masuk.</small></label>
+<button>Simpan perubahan</button></form></div>
+<h2 style="margin-top:30px">Banner Promo</h2><div class="profile" style="grid-template-columns:1fr 1fr">
+<form class="panel pform" method="post" action="/banner/tambah" enctype="multipart/form-data"><h3>Tambah banner</h3>
+<label>Judul<input name="title" required placeholder="Diskon Akhir Pekan"></label><label>Keterangan<input name="subtitle" placeholder="Beli 2 gratis 1 untuk minuman"></label>
+<label>Kode promo (opsional)<input name="code" placeholder="HEMAT5"></label>
+<label>Warna<select name="theme"><option value="gold">Emas</option><option value="navy">Navy</option><option value="green">Hijau</option><option value="wine">Marun</option></select></label>
+<label>Gambar latar (opsional)<input type="file" name="image" accept="image/*"></label><button>Tambah banner</button></form>
+<div class="panel"><h3 style="margin-top:0">Banner aktif</h3><table>{% for b in banners %}<tr><td><b>{{ b.title }}</b><br><small>{{ b.subtitle }}</small></td><td><form method="post" action="/banner/hapus/{{ b.id }}"><button class="red">Hapus</button></form></td></tr>{% else %}<tr><td>Belum ada banner.</td></tr>{% endfor %}</table></div></div>
+<script>[['fn','pn'],['fa','pa'],['fw','pw']].forEach(([a,b])=>document.getElementById(a).oninput=e=>document.getElementById(b).textContent=e.target.value)</script>{% endblock %}

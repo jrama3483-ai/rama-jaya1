@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block body %}
+{% macro box(t,s) %}<div class="panel"><b>{{t}}</b><div class="big">{{ s.omzet|rp }}</div>Omzet
+{% if me.role=='owner' %}<br>HPP {{ s.hpp|rp }}<br>Pengeluaran {{ s.exp|rp }}<br><b>Laba kotor {{ s.laba|rp }}</b>{% else %}<br>Pengeluaran {{ s.exp|rp }}{% endif %}</div>{% endmacro %}
+<div class="stats">{{ box('Hari ini',day) }}{{ box('Bulan ini',month) }}
+<div class="panel"><b>Rekap tutup kasir hari ini</b>{% for b in day.by %}<br>{{b.method}}: {{b.s|rp}}{% endfor %}<br>Pengeluaran: {{ day.exp|rp }}</div></div>
+{% if me.role=='owner' %}<div class="split"><div class="panel"><canvas id="c1"></canvas></div><div class="panel"><canvas id="c2"></canvas></div></div>
+<p class="row"><a class="btn ghost" href="/export/penjualan">Ekspor penjualan</a><a class="btn ghost" href="/export/kasbon">Ekspor kasbon</a><a class="btn ghost" href="/export/pengeluaran">Ekspor pengeluaran</a></p>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script>
+fetch('/api/chart').then(r=>r.json()).then(d=>{new Chart(c1,{type:'line',data:{labels:d.daily.map(x=>x.d),datasets:[{label:'Omzet harian',data:d.daily.map(x=>x.s),borderColor:'#1f6f50'}]}});
+new Chart(c2,{type:'bar',data:{labels:d.top.map(x=>x.name),datasets:[{label:'Produk terlaris',data:d.top.map(x=>x.q),backgroundColor:'#1f6f50'}]}})})</script>{% endif %}
+<h3>Kasbon pelanggan</h3><table><tr><th>Pelanggan</th><th>Utang</th><th>Bayar</th></tr>
+{% for c in customers %}<tr><td>{{c.name}}</td><td>{{c.total_debt|rp}}</td><td>{% if c.total_debt %}<form class="row" method="post" action="/lunasi/{{c.id}}"><input name="amount" type="number" placeholder="Kosong = lunas" style="width:150px"><button>Bayar</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<form class="row" method="post" action="/pelanggan" style="margin-top:8px"><input name="name" placeholder="Nama pelanggan baru" required><input name="phone" placeholder="WA 628…"><input name="email" placeholder="Email akun (opsional)"><input name="password" placeholder="Sandi akun (opsional)"><button class="ghost">Tambah pelanggan</button></form>
+<h3>Pengeluaran hari ini</h3><form class="row" method="post" action="/pengeluaran"><input name="note" placeholder="Keterangan (es batu, galon…)" required><input name="amount" type="number" placeholder="Rp" required><button>Catat</button></form>
+<table>{% for e in expenses %}<tr><td>{{e.created_at[11:]}}</td><td>{{e.note}}</td><td>{{e.amount|rp}}</td></tr>{% endfor %}</table>{% endblock %}

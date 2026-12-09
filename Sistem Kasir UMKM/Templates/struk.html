@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block body %}<div class="struk">
+{% if store.logo %}<img src="{{ url_for('static',filename='uploads/'+store.logo) }}" alt="">{% endif %}
+<div style="text-align:center"><b>{{ store.name }}</b><br>{{ store.address }}<br>WA {{ store.whatsapp }}</div><hr>
+{{ t.invoice_no }}<br>{{ t.created_at }}<br>Kasir: {{ t.cashier or 'Pesanan online' }}{% if t.status=='void' %}<br><b>** DIBATALKAN **</b>{% endif %}{% if t.status=='pesanan' %}<br><b>PESANAN - MENUNGGU KONFIRMASI</b>{% endif %}<hr>
+{% for i in items %}<div>{{ i.name }}</div><div style="display:flex;justify-content:space-between"><span>{{ '%g'|format(i.qty) }} x {{ i.price|rp }}</span><span>{{ (i.qty*i.price)|rp }}</span></div>{% endfor %}<hr>
+<div>Subtotal: {{ t.subtotal|rp }}</div><div>Diskon: {{ t.discount|rp }}</div><div><b>TOTAL: {{ t.total|rp }}</b></div>
+<div>Bayar ({{ t.method }}): {{ t.paid|rp }}</div><div>Kembali: {{ t.change_amount|rp }}</div><p style="text-align:center">Terima kasih!</p></div>
+<div class="row noprint" style="justify-content:center;margin-top:12px">{% if me.role=='customer' and t.status=='pesanan' and not t.paid_claim and t.method!='Kasbon' %}<form method="post" action="/bayar/{{t.id}}"><button>Saya sudah bayar</button></form>{% endif %}<button onclick="print()">Cetak</button>
+<a class="btn ghost" href="{{ wa }}" target="_blank">Kirim Resi ke WA</a><a class="btn ghost" href="{{ '/akun' if me.role=='customer' else '/kasir' }}">{{ 'Kembali' if me.role=='customer' else 'Transaksi baru' }}</a></div>{% endblock %}

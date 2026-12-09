@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block body %}
+<div class="row"><form class="row"><input name="q" value="{{q}}" placeholder="Cari produk"><button>Cari</button></form>
+<a class="btn ghost" href="/export/stok">Ekspor stok</a><a class="btn ghost" href="/export/template">Template Excel</a>
+<form class="row" method="post" action="/import" enctype="multipart/form-data"><input type="file" name="file" accept=".xlsx" required><button>Impor .xlsx</button></form></div>
+<h3>Tambah / ubah produk</h3>
+<form class="row" method="post" action="/produk/simpan" id="f" enctype="multipart/form-data"><input type="hidden" name="id"><input name="barcode" placeholder="Barcode"><input name="name" placeholder="Nama" required><input name="category" placeholder="Kategori">
+<select name="unit"><option>pcs</option><option>kg</option><option>renteng</option><option>dus</option></select>
+<input name="cost_price" type="number" placeholder="Harga modal"><input name="sell_price" type="number" placeholder="Harga jual" required><input name="stock" type="number" step="any" placeholder="Stok"><input name="min_stock" type="number" step="any" placeholder="Stok min"><input type="file" name="image_file" accept="image/*" title="Foto produk"><input name="image_url" placeholder="atau tempel URL foto"><button>Simpan</button></form>
+<table><tr><th>Barcode</th><th>Nama</th><th>Modal</th><th>Jual</th><th>Stok</th><th></th></tr>
+{% for p in rows %}<tr><td>{{p.barcode}}</td><td><div class="row" style="flex-wrap:nowrap"><span data-pic="{{p.name}}" data-img="{{ p.image|imgurl }}"></span>{{p.name}}</div></td><td>{{p.cost_price|rp}}</td><td>{{p.sell_price|rp}}</td>
+<td>{{ '%g'|format(p.stock) }} {{p.unit}} {% if p.stock<=p.min_stock %}<span class="low">Stok menipis</span>{% endif %}</td>
+<td class="row"><a class="btn ghost" target="_blank" href="https://www.google.com/search?tbm=isch&q={{ p.name|urlencode }}">Cari foto</a><button class="ghost" onclick='edit({{ dict(p)|tojson }})'>Ubah</button><form method="post" action="/produk/hapus/{{p.id}}" onsubmit="return confirm('Hapus produk?')"><button class="red">Hapus</button></form></td></tr>{% endfor %}</table>
+<script src="/static/icons.js"></script><script>document.querySelectorAll('[data-pic]').forEach(e=>e.outerHTML=pic(e.dataset.pic,'sm',e.dataset.img));function edit(p){for(const k in p){const e=document.querySelector('#f [name='+k+']');if(e)e.value=p[k]??''}scrollTo(0,0)}</script>{% endblock %}

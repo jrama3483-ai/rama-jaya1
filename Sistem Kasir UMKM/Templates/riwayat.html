@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block body %}<form class="row"><input type="date" name="tgl" value="{{day}}"><button>Lihat</button></form>
+<table><tr><th>Resi</th><th>Jam</th><th>Kasir</th><th>Metode</th><th>Total</th><th></th></tr>
+{% for r in rows %}<tr style="{{ 'opacity:.5' if r.status=='void' }}"><td>{{r.invoice_no}}</td><td>{{r.created_at[11:]}}</td><td>{{r.cashier}}</td><td>{{r.method}}{% if r.status=='pesanan' %} <b style="color:var(--goldd)">Pesanan baru</b>{% if r.paid_claim %} <b style="color:var(--red)">· Sudah dibayar</b>{% endif %}{% endif %}</td><td>{{r.total|rp}}</td>
+<td class="row"><a class="btn ghost" href="/struk/{{r.id}}">Detail</a>
+{% if r.status=='pesanan' %}<form method="post" action="/konfirmasi/{{r.id}}"><button>Konfirmasi</button></form>{% endif %}{% if me.role=='owner' and r.status in ('ok','pesanan') %}<form method="post" action="/void/{{r.id}}" onsubmit="return confirm('Batalkan transaksi ini?')"><button class="red">Void</button></form>{% elif r.status=='void' %}Void{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">Belum ada transaksi pada tanggal ini.</td></tr>{% endfor %}</table>{% endblock %}
