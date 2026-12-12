@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block body %}
+{% if can('queue.write') %}<div class="card"><h2>Buat antrean / janji temu</h2><form method="post" class="row">
+<label>Pasien<select name="patient_id" required>{% for p in patients %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></label>
+<label>Dokter<select name="doctor_id">{% for d in doctors %}<option value="{{ d.id }}">{{ d.name }} ({{ d.specialty }})</option>{% endfor %}</select></label><button>Buat antrean</button></form></div>{% endif %}
+<div class="card"><form class="row"><label>Filter status<select name="status" onchange="this.form.submit()"><option value="">Semua</option>
+{% for s in ['Menunggu','Sedang Diperiksa','Selesai','Batal'] %}<option {{ 'selected' if s==st }}>{{ s }}</option>{% endfor %}</select></label></form><br>
+{% if rows %}<table><tr><th>No</th><th>Pasien</th><th>Dokter</th><th>Status</th><th>Aksi</th></tr>
+{% for r in rows %}<tr><td>{{ r.queue_no }}</td><td>{{ r.pname }}{% if r.allergies %} <b style="color:var(--bad)">⚠ alergi</b>{% endif %}</td><td>{{ r.dname }}</td><td><span class="tag">{{ r.status }}</span></td><td class="row">
+{% if r.status=='Menunggu' and can('emr.write') %}<form method="post" action="/visit/{{ r.id }}/status"><input type="hidden" name="status" value="Sedang Diperiksa"><button>Mulai periksa</button></form>{% endif %}
+{% if r.status in ('Menunggu','Sedang Diperiksa') and (can('queue.write') or can('emr.write')) %}<form method="post" action="/visit/{{ r.id }}/status" onsubmit="return confirm('Batalkan antrean ini?')"><input type="hidden" name="status" value="Batal"><button class="d">Batal</button></form>{% endif %}
+{% if can('emr.view') %}<a class="btn s" href="/visit/{{ r.id }}">{{ 'EMR' }}</a>{% endif %}</td></tr>{% endfor %}</table>
+{% else %}<div class="empty">Tidak ada antrean{% if st %} berstatus “{{ st }}”{% endif %} hari ini.</div>{% endif %}</div>{% endblock %}
