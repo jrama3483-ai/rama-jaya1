@@ -1,5 +1,0 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk · {{ clinic }}</title><link rel="stylesheet" href="/static/style.css"></head>
-<body><div class="login"><div class="card"><div style="text-align:center">{% include 'logo.svg' %}<h1>{{ clinic }}</h1><p class="hint">Sistem Informasi Klinik — silakan masuk</p></div>
-{% for c,m in get_flashed_messages(with_categories=true) %}<div class="fl {{ c }}">{{ m }}</div>{% endfor %}
-<form method="post"><label>Username</label><input name="username" required autofocus><label>Password</label><input type="password" name="password" required><button style="width:100%">Masuk</button></form>
-<p class="hint">Akun awal: admin/admin123, dokter/dokter123, resepsionis/resepsionis123. Segera ganti password di menu Pengguna.</p></div></div></body></html>

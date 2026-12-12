@@ -1,4 +1,0 @@
-{% extends 'base.html' %}{% block body %}<div class="card"><button class="no-print" onclick="print()">🖨 Cetak</button><h1>{{ clinic }} — {{ 'Bukti Pembayaran' if inv.status=='Lunas' else 'Tagihan' }} #{{ inv.id }}</h1>
-<p>Pasien: <b>{{ inv.pname }}</b> · Status: <b>{{ inv.status }}</b>{% if inv.paid_at %} · {{ inv.paid_at }} ({{ inv.method }}){% endif %}</p>
-<table><tr><th>Item</th><th>Qty</th><th class="r">Harga</th><th class="r">Subtotal</th></tr>{% for n,q,p in lines %}<tr><td>{{ n }}</td><td>{{ q }}</td><td class="r">{{ rp(p) }}</td><td class="r">{{ rp(q*p) }}</td></tr>{% endfor %}
-<tr><th colspan="3" class="r">TOTAL</th><th class="r">{{ rp(inv.total) }}</th></tr></table></div>{% endblock %}

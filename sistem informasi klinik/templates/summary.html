@@ -1,5 +1,0 @@
-{% extends 'base.html' %}{% from 'base.html' import alg %}{% block body %}
-<div class="card"><button class="no-print" onclick="print()">🖨 Cetak</button><h1>{{ clinic }} — Ringkasan Kunjungan</h1>{{ alg(v.allergies) }}
-<p><b>{{ v.pname }}</b> · Tgl lahir {{ v.dob }} · {{ v.phone }}<br>Dokter: {{ v.dname }} · {{ v.date }} · No {{ v.queue_no }} · {{ v.status }}</p>
-<p><b>Diagnosis:</b> {{ v.diagnosis or '-' }}<br><b>Catatan:</b> {{ v.notes or '-' }}</p>
-<table><tr><th>Resep / Tindakan</th><th>Jenis</th><th>Qty</th></tr>{% for i in items %}<tr><td>{{ i.name }}</td><td>{{ i.kind }}</td><td>{{ i.qty }}</td></tr>{% else %}<tr><td colspan="3">-</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,8 +1,0 @@
-{% macro alg(a) %}{% if a %}<div class="alg">⚠ ALERGI PASIEN: {{ a }}</div>{% endif %}{% endmacro %}
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ title }} · {{ clinic }}</title><link rel="stylesheet" href="/static/style.css"></head><body>
-<header class="no-print">{% include 'logo.svg' %}<b>{{ clinic }}</b>
-<nav>{% for l,u,p in menu %}<a href="{{ u }}" class="{{ 'on' if request.path==u }}">{{ l }}</a>{% endfor %}</nav>
-<form method="post" action="/role">Peran: <select name="role" onchange="this.form.submit()">{% for r in roles %}<option {{ 'selected' if r==role }}>{{ r }}</option>{% endfor %}</select></form></header>
-<main>{% for c,m in get_flashed_messages(with_categories=true) %}<div class="fl {{ c }}">{{ m }}</div>{% endfor %}
-{% block body %}{% endblock %}</main></body></html>

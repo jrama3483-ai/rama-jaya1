@@ -1,7 +1,0 @@
-{% extends 'base.html' %}{% block body %}{% set w = can('master.write') %}
-{% if w %}<div class="card"><h2>Tambah</h2><form method="post" class="row">{% for c,l,t in fields %}<label>{{ l }}<input name="{{ c }}" {% if t!='text' %}type="number" min="0" step="{{ 1 if t=='int' else 'any' }}" value="0"{% endif %} {{ 'required' if c=='name' }}></label>{% endfor %}<button>Tambah</button></form></div>{% endif %}
-<div class="card"><h1>{{ title }}</h1>{% if rows %}<table><tr>{% for c,l,t in fields %}<th>{{ l }}</th>{% endfor %}{% if w %}<th></th>{% endif %}</tr>
-{% for r in rows %}<tr>{% if w %}<form method="post"><input type="hidden" name="id" value="{{ r.id }}">{% endif %}
-{% for c,l,t in fields %}<td>{% if w %}<input name="{{ c }}" value="{{ r[c] }}" {% if t!='text' %}type="number" min="0" step="any" style="width:100px"{% endif %}>{% else %}{{ rp(r[c]) if c=='price' else r[c] }}{% if c=='stock' and r[c]<=10 %} <b style="color:var(--warn)">⚠ menipis</b>{% endif %}{% endif %}</td>{% endfor %}
-{% if w %}<td class="row"><button>Simpan</button><button class="d" formaction="/master/{{ kind }}/{{ r.id }}/delete" onclick="return confirm('Hapus data ini?')">Hapus</button></td></form>{% endif %}</tr>{% endfor %}</table>
-{% else %}<div class="empty">Belum ada data.</div>{% endif %}</div>{% endblock %}
