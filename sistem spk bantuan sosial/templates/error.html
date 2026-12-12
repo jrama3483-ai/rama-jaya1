@@ -1,0 +1,10 @@
+{% extends "base.html" if g.get("user") else "login_error_base.html" %}
+{% block title %}Kesalahan {{ code }}{% endblock %}
+{% block content %}
+<div class="empty-state card py-5">
+  <i class="bi bi-emoji-frown"></i>
+  <h2 class="mt-3">{{ code }}</h2>
+  <p>{{ message }}</p>
+  <div><a class="btn btn-primary" href="{{ url_for('index') }}">Kembali ke beranda</a></div>
+</div>
+{% endblock %}

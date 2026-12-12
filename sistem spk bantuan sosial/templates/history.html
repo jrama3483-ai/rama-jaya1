@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Perhitungan{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Riwayat Perhitungan</h1><p>Log seluruh proses seleksi untuk keperluan audit.</p></div></div>
+<div class="card">
+  {% if runs %}
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>#</th><th>Waktu</th><th>Metode</th><th>Oleh</th><th>Kuota</th><th class="text-end">Total</th><th class="text-end">Lolos HR</th>
+      <th class="text-end">Lolos kuota</th><th class="text-end">Cadangan</th><th class="text-end">Gugur</th><th>Catatan</th><th></th></tr></thead>
+    <tbody>{% for r in runs %}
+      <tr><td>{{ r.id }}</td><td class="text-nowrap">{{ r.created_at }}</td><td><span class="badge text-bg-primary">{{ r.method }}</span></td>
+        <td>{{ r.user_name }}</td><td>{{ r.quota_total }} <small class="text-muted">({{ r.quota_mode }})</small></td>
+        <td class="text-end">{{ r.total }}</td><td class="text-end">{{ r.passed }}</td><td class="text-end text-success fw-semibold">{{ r.recommended }}</td>
+        <td class="text-end text-warning fw-semibold">{{ r.reserve }}</td><td class="text-end text-danger fw-semibold">{{ r.failed }}</td>
+        <td class="small text-muted">{{ r.note }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-light" href="{{ url_for('results', run=r.id) }}">Buka</a></td></tr>
+    {% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state"><i class="bi bi-clock-history"></i><p class="mt-2">Belum ada riwayat perhitungan.</p></div>{% endif %}
+</div>
+{% endblock %}

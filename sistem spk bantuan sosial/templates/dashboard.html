@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Dashboard</h1><p>Ringkasan seleksi penerima bansos — {{ periode }}</p></div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('candidate_add') }}"><i class="bi bi-person-plus me-1"></i>Tambah Data</a>
+    <a class="btn btn-primary" href="{{ url_for('process') }}"><i class="bi bi-play-fill me-1"></i>Jalankan Perhitungan</a>
+  </div>
+</div>
+
+{% if stale %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>
+  Data calon penerima berubah sejak perhitungan terakhir. Angka di bawah mungkin tidak mutakhir —
+  <a href="{{ url_for('process') }}" class="alert-link">jalankan ulang perhitungan</a>.</div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-xl col-md-4 col-6"><div class="card"><div class="kpi">
+    <div class="kpi-icon ic-slate"><i class="bi bi-people"></i></div>
+    <div><div class="kpi-label">Total calon penerima</div><div class="kpi-value">{{ total }}</div></div></div></div></div>
+  <div class="col-xl col-md-4 col-6"><div class="card"><div class="kpi">
+    <div class="kpi-icon ic-teal"><i class="bi bi-funnel"></i></div>
+    <div><div class="kpi-label">Lolos hard rule</div><div class="kpi-value">{{ run.passed if run else '-' }}</div></div></div></div></div>
+  <div class="col-xl col-md-4 col-6"><div class="card"><div class="kpi">
+    <div class="kpi-icon ic-green"><i class="bi bi-patch-check"></i></div>
+    <div><div class="kpi-label">Direkomendasikan (kuota)</div><div class="kpi-value">{{ run.recommended if run else '-' }}</div></div></div></div></div>
+  <div class="col-xl col-md-4 col-6"><div class="card"><div class="kpi">
+    <div class="kpi-icon ic-red"><i class="bi bi-slash-circle"></i></div>
+    <div><div class="kpi-label">Gugur hard rule</div><div class="kpi-value">{{ run.failed if run else '-' }}</div></div></div></div></div>
+  <div class="col-xl col-md-4 col-6"><div class="card"><div class="kpi">
+    <div class="kpi-icon ic-blue"><i class="bi bi-cpu"></i></div>
+    <div><div class="kpi-label">Metode SPK aktif</div><div class="kpi-value">{{ active_method }}</div></div></div></div></div>
+</div>
+
+{% if not run %}
+<div class="card"><div class="empty-state">
+  <i class="bi bi-bar-chart"></i><h5 class="mt-3">Belum ada perhitungan</h5>
+  <p>Atur hard rule &amp; kuota, lalu jalankan perhitungan SPK untuk melihat grafik hasil.</p>
+  <a class="btn btn-primary" href="{{ url_for('process') }}">Jalankan perhitungan pertama</a>
+</div></div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Distribusi status akhir</div>
+    <div class="card-body"><div style="height:260px"><canvas id="chStatus"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Sebaran desil</div>
+    <div class="card-body"><div style="height:260px"><canvas id="chDesil"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card h-100"><div class="card-header">Sebaran pendapatan / bulan</div>
+    <div class="card-body"><div style="height:260px"><canvas id="chIncome"></canvas></div></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card h-100"><div class="card-header">10 besar skor tertinggi ({{ run.method }})</div>
+    <div class="card-body"><div style="height:330px"><canvas id="chTop"></canvas></div></div></div></div>
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-header">Kuota terpakai vs sisa</div><div class="card-body">
+      <div class="d-flex justify-content-between"><span>Terpakai</span><strong>{{ quota_used }} / {{ quota_total }}</strong></div>
+      <div class="progress my-2" style="height:10px"><div class="progress-bar bg-success" style="width: {{ quota_pct }}%"></div></div>
+      <small class="text-muted">Sisa kuota: <strong>{{ [quota_total - quota_used, 0]|max }}</strong>
+        {% if run.quota_mode == 'wilayah' %}(kuota per wilayah){% endif %}</small>
+      <hr><div class="small text-muted">Cadangan (lolos hard rule, di luar kuota)</div>
+      <div class="fs-4 fw-bold">{{ run.reserve }}</div></div></div>
+    <div class="card"><div class="card-header">Aksi cepat</div>
+      <div class="list-group list-group-flush">
+        <a class="list-group-item list-group-item-action" href="{{ url_for('candidates') }}"><i class="bi bi-people me-2"></i>Input / kelola data</a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('config_page', tab='hardrule') }}"><i class="bi bi-funnel me-2"></i>Pengaturan hard rule</a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('config_page', tab='kuota') }}"><i class="bi bi-pie-chart me-2"></i>Pengaturan kuota</a>
+        <a class="list-group-item list-group-item-action" href="{{ url_for('process') }}"><i class="bi bi-cpu me-2"></i>Perhitungan SPK</a>
+      </div></div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card"><div class="card-header d-flex justify-content-between">Log perhitungan terakhir
+  <a href="{{ url_for('history') }}" class="small fw-normal">Lihat semua</a></div>
+  {% if recent_runs %}
+  <div class="table-responsive"><table class="table table-hover">
+    <thead><tr><th>#</th><th>Waktu</th><th>Metode</th><th>Oleh</th><th class="text-end">Total</th><th class="text-end">Lolos kuota</th><th class="text-end">Cadangan</th><th class="text-end">Gugur</th><th></th></tr></thead>
+    <tbody>{% for r in recent_runs %}
+      <tr><td>{{ r.id }}</td><td>{{ r.created_at }}</td><td><span class="badge text-bg-primary">{{ r.method }}</span></td><td>{{ r.user_name }}</td>
+        <td class="text-end">{{ r.total }}</td><td class="text-end">{{ r.recommended }}</td><td class="text-end">{{ r.reserve }}</td><td class="text-end">{{ r.failed }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-light" href="{{ url_for('results', run=r.id) }}">Buka</a></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="empty-state py-4">Belum ada log perhitungan.</div>{% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if run %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const C = {{ charts|tojson }};
+Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+new Chart(document.getElementById('chStatus'), {type:'doughnut',
+  data:{labels:['Lolos Kuota','Cadangan','Gugur Hard Rule'],datasets:[{data:C.status,backgroundColor:['#16a34a','#f59e0b','#ef4444'],borderWidth:2}]},
+  options:{maintainAspectRatio:false,cutout:'62%',plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('chDesil'), {type:'bar',
+  data:{labels:C.desil.map((_,i)=>'D'+(i+1)),datasets:[{label:'Calon',data:C.desil,backgroundColor:'#0d9488',borderRadius:4}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+new Chart(document.getElementById('chIncome'), {type:'bar',
+  data:{labels:C.income_labels,datasets:[{label:'Calon',data:C.income,backgroundColor:'#2563eb',borderRadius:4}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+new Chart(document.getElementById('chTop'), {type:'bar',
+  data:{labels:C.top_labels,datasets:[{label:'Skor',data:C.top_scores,backgroundColor:'#0f766e',borderRadius:4}]},
+  options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}});
+</script>
+{% endif %}
+{% endblock %}

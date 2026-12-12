@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block body %}
+<div class="grid">{% for l,n in m %}<div class="card m"><span>{{ l }}</span><b>{{ rp(n) if 'Pendapatan' in l else n }}</b></div>{% endfor %}</div>
+<div class="card"><h2>Antrean terbaru hari ini</h2>
+{% if recent %}<table><tr><th>No</th><th>Pasien</th><th>Dokter</th><th>Status</th></tr>
+{% for r in recent %}<tr><td>{{ r.queue_no }}</td><td>{{ r.pname }}</td><td>{{ r.dname }}</td><td><span class="tag">{{ r.status }}</span></td></tr>{% endfor %}</table>
+{% else %}<div class="empty">Belum ada antrean hari ini.</div>{% endif %}</div>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% from 'base.html' import alg %}{% block body %}{{ alg(p.allergies) }}
+<div class="card"><h1>{{ p.name }}</h1><form method="post" class="row">
+{% set w = can('patient.write') %}<label>Nama<input name="name" value="{{ p.name }}" {{ '' if w else 'readonly' }}></label>
+<label>Telepon<input name="phone" value="{{ p.phone }}" {{ '' if w else 'readonly' }}></label><label>Tgl lahir<input type="date" name="dob" value="{{ p.dob }}" {{ '' if w else 'readonly' }}></label>
+<label>Alergi<input name="allergies" value="{{ p.allergies }}" {{ '' if (w or can('patient.allergy')) else 'readonly' }}></label>
+{% if w or can('patient.allergy') %}<button>Simpan</button>{% endif %}</form>
+{% if can('patient.delete') %}<form method="post" action="/patients/{{ p.id }}/delete" onsubmit="return confirm('Hapus pasien ini?')"><br><button class="d">Hapus pasien</button></form>{% endif %}</div>
+<div class="card"><h2>Riwayat kunjungan</h2>{% if hist %}<table><tr><th>Tanggal</th><th>Dokter</th><th>Diagnosis</th><th>Status</th><th>Tagihan</th><th></th></tr>
+{% for h in hist %}<tr><td>{{ h.date }}</td><td>{{ h.dname }}</td><td>{{ h.diagnosis or '-' }}</td><td><span class="tag">{{ h.status }}</span></td><td>{{ (rp(h.total)+' · '+h.istatus) if h.inv else '-' }}</td><td><a class="btn s" href="/visit/{{ h.id }}/summary">Ringkasan</a></td></tr>{% endfor %}</table>
+{% else %}<div class="empty">Belum ada riwayat kunjungan.</div>{% endif %}</div>{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field %}
+{% block title %}{{ 'Edit' if cand else 'Tambah' }} Calon Penerima{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{{ 'Edit Data Calon Penerima' if cand else 'Tambah Calon Penerima' }}</h1>
+  <p>Seluruh 10 kriteria kelayakan wajib diisi.</p></div>
+  <a class="btn btn-light" href="{{ url_for('candidates') }}"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
+</div>
+<form method="post" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <datalist id="wilayahList">{% for w in wilayah %}<option value="{{ w }}">{% endfor %}</datalist>
+  <div class="row g-3">
+    <div class="col-lg-5"><div class="card h-100"><div class="card-header">Identitas</div><div class="card-body">
+      {{ field('nik', 'NIK (16 digit)', values, errors, attrs='maxlength="16" inputmode="numeric" pattern="\\d{16}"') }}
+      {{ field('nama', 'Nama lengkap', values, errors, attrs='maxlength="100"') }}
+      {{ field('wilayah', 'Wilayah (desa/kelurahan)', values, errors, list_id='wilayahList') }}
+    </div></div></div>
+    <div class="col-lg-7"><div class="card h-100"><div class="card-header">10 Kriteria Kelayakan</div><div class="card-body"><div class="row">
+      <div class="col-md-6">{{ field('umur', '1. Umur (tahun)', values, errors, 'number', attrs='min="0" max="120"') }}</div>
+      <div class="col-md-6">{{ field('pekerjaan', '2. Pekerjaan', values, errors, options=options.pekerjaan) }}</div>
+      <div class="col-md-6">{{ field('status_kawin', '3. Status perkawinan', values, errors, options=options.status_kawin) }}</div>
+      <div class="col-md-6">{{ field('desil', '4. Desil (1-10)', values, errors, 'number', attrs='min="1" max="10"', hint='Desil 1 = paling sejahtera terendah (paling miskin).') }}</div>
+      <div class="col-md-6">{{ field('kondisi_rumah', '5. Kondisi rumah', values, errors, options=options.kondisi_rumah) }}</div>
+      <div class="col-md-6">{{ field('tanggungan', '6. Jumlah tanggungan', values, errors, 'number', attrs='min="0" max="30"') }}</div>
+      <div class="col-md-6">{{ field('pendapatan', '7. Pendapatan per bulan (Rp)', values, errors, 'number', attrs='min="0" step="1000"') }}</div>
+      <div class="col-md-6">{{ field('pendidikan', '8. Pendidikan terakhir', values, errors, options=options.pendidikan) }}</div>
+      <div class="col-md-6">{{ field('disabilitas', '9. Disabilitas', values, errors, options=options.disabilitas) }}</div>
+      <div class="col-md-6">{{ field('aset', '10. Aset utama', values, errors, options=options.aset) }}</div>
+    </div></div></div></div>
+  </div>
+  <div class="mt-3 d-flex gap-2">
+    <button class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Simpan</button>
+    <a class="btn btn-light" href="{{ url_for('candidates') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Impor / Ekspor Data{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Impor &amp; Ekspor Data</h1><p>Unggah data calon penerima dari CSV atau Excel dengan validasi per baris.</p></div>
+  <a class="btn btn-light" href="{{ url_for('candidates') }}"><i class="bi bi-arrow-left me-1"></i>Data calon</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">1. Unduh template</div><div class="card-body">
+    <p class="text-muted">Template berisi 13 kolom (identitas + 10 kriteria), satu baris contoh, dan lembar <em>Panduan</em> berisi nilai yang diizinkan (versi Excel).</p>
+    <a class="btn btn-outline-primary me-2" href="{{ url_for('candidate_template', fmt='xlsx') }}"><i class="bi bi-file-earmark-excel me-1"></i>Template Excel</a>
+    <a class="btn btn-outline-primary" href="{{ url_for('candidate_template', fmt='csv') }}"><i class="bi bi-filetype-csv me-1"></i>Template CSV</a>
+    <hr><p class="small text-muted mb-0">Aturan: NIK 16 digit (unik; NIK yang sudah ada akan <strong>diperbarui</strong>), desil 1-10, nilai kategori harus sesuai pilihan baku (huruf besar/kecil bebas), maksimal 5.000 baris &amp; 5 MB.</p>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header">2. Unggah file</div><div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input class="form-control mb-3" type="file" name="file" accept=".csv,.xlsx,.xlsm" required>
+      <button class="btn btn-primary"><i class="bi bi-cloud-upload me-1"></i>Validasi &amp; Impor</button>
+    </form>
+    <hr><div class="small text-muted mb-2">Ekspor data yang ada:</div>
+    <a class="btn btn-sm btn-light" href="{{ url_for('candidate_export', fmt='xlsx') }}">Excel</a>
+    <a class="btn btn-sm btn-light" href="{{ url_for('candidate_export', fmt='csv') }}">CSV</a>
+  </div></div></div>
+</div>
+
+{% if report %}
+<div class="card mt-3"><div class="card-header">Laporan impor</div><div class="card-body">
+  <div class="row text-center g-3 mb-3">
+    <div class="col"><div class="fs-3 fw-bold">{{ report.total }}</div><small class="text-muted">Baris dibaca</small></div>
+    <div class="col"><div class="fs-3 fw-bold text-success">{{ report.inserted }}</div><small class="text-muted">Data baru</small></div>
+    <div class="col"><div class="fs-3 fw-bold text-primary">{{ report.updated }}</div><small class="text-muted">Diperbarui</small></div>
+    <div class="col"><div class="fs-3 fw-bold text-danger">{{ report.failed|length }}</div><small class="text-muted">Baris gagal</small></div>
+  </div>
+  {% if report.failed %}
+  <div class="table-responsive"><table class="table table-sm">
+    <thead><tr><th>Baris</th><th>NIK</th><th>Nama</th><th>Masalah</th></tr></thead>
+    <tbody>{% for f in report.failed %}<tr><td>{{ f.row }}</td><td class="font-monospace small">{{ f.nik }}</td><td>{{ f.nama }}</td>
+      <td class="text-danger small">{{ f.errors|join(' • ') }}</td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="alert alert-success mb-0">Semua baris valid.</div>{% endif %}
+</div></div>
+{% endif %}
+{% endblock %}
